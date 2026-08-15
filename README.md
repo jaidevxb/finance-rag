@@ -124,4 +124,4 @@ Retrieved with `top_k=6`. All figures below were cross-checked by hand against t
 
 ## Demo video
 
-*(Record and link the 3-minute demo video: upload, indexing, two cross-document-style questions being answered, and the trap question being refused.)*
+[demo/finance-rag-demo.mp4](demo/finance-rag-demo.mp4) — ~3 minutes, showing upload, indexing, three questions answered with sources, and the trap question being refused.
