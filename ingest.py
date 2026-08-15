@@ -5,19 +5,20 @@ import re
 
 import chromadb
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
+from google.genai import types
 from pypdf import PdfReader
 
 load_dotenv()
 
 CHROMA_DIR = "chroma_db"
 COLLECTION_NAME = "finance_rag"
-EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_MODEL = "gemini-embedding-001"
 
 CHUNK_SIZE = 1100
 CHUNK_OVERLAP = 150
 
-_client = OpenAI()
+_client = genai.Client()
 
 
 def get_collection():
@@ -107,11 +108,15 @@ def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, chunk_overlap: int = CHU
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
     embeddings = []
-    batch_size = 64
+    batch_size = 32
     for i in range(0, len(texts), batch_size):
         batch = texts[i : i + batch_size]
-        resp = _client.embeddings.create(model=EMBEDDING_MODEL, input=batch)
-        embeddings.extend([d.embedding for d in resp.data])
+        resp = _client.models.embed_content(
+            model=EMBEDDING_MODEL,
+            contents=batch,
+            config=types.EmbedContentConfig(task_type="RETRIEVAL_DOCUMENT"),
+        )
+        embeddings.extend([e.values for e in resp.embeddings])
     return embeddings
 
 
