@@ -23,6 +23,9 @@ with st.sidebar:
 st.subheader("1. Upload and index")
 uploaded_files = st.file_uploader("Upload one or more quarterly results PDFs", type="pdf", accept_multiple_files=True)
 
+if "index_confirmation" not in st.session_state:
+    st.session_state.index_confirmation = None
+
 if st.button("Index uploaded files", disabled=not uploaded_files):
     with st.spinner("Loading, chunking, and embedding..."):
         tmp_paths = []
@@ -33,8 +36,11 @@ if st.button("Index uploaded files", disabled=not uploaded_files):
                     out.write(f.getbuffer())
                 tmp_paths.append(path)
             n_files, n_chunks = ingest_files(tmp_paths)
-    st.success(f"{n_files} files processed, {n_chunks} chunks stored")
+    st.session_state.index_confirmation = f"{n_files} files processed, {n_chunks} chunks stored"
     st.rerun()
+
+if st.session_state.index_confirmation:
+    st.success(st.session_state.index_confirmation)
 
 st.subheader("2. Ask a question")
 question = st.text_input("Your question", placeholder="What was total revenue in the most recent quarter?")
@@ -44,7 +50,7 @@ if st.button("Ask", disabled=not question):
     if collection.count() == 0:
         st.warning("No documents indexed yet. Upload and index at least one PDF first.")
     else:
-        with st.spinner("Retrieving context and asking GPT-4o..."):
+        with st.spinner("Retrieving context and asking Gemini..."):
             result = answer_question(question, top_k=top_k)
 
         st.markdown("### Answer")

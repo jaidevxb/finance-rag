@@ -102,10 +102,25 @@ Retrieved with `top_k=6`. All figures below were cross-checked by hand against t
 - **Q5 (segment/geography growth)** is the one question the app can't answer from this dataset — see the note above. This is a data-selection issue (press releases vs. fact sheets), not a bug in retrieval or chunking; confirmed by grepping all 4 PDFs for segment/geography keywords and finding only award-recognition text, no revenue tables.
 - **Q6 (operating margin)** required the model to compute two of the four figures itself from raw operating profit/revenue rather than quoting a single stated "operating margin" line, because the retrieved chunks for those quarters didn't happen to include the headline percentage. The computed values check out by hand, but it's a reminder that `top_k` and chunk boundaries directly affect which exact sentence gets retrieved.
 - The chunker initially let a handful of chunks slightly exceed 1200 characters when overlap text was prepended to an already near-full-size chunk; caught during a pre-ingestion smoke test and fixed (see Chunking section above) before any real indexing happened.
+- The Streamlit "index confirmation" message initially never appeared: the code called `st.rerun()` immediately after `st.success(...)`, and Streamlit's rerun halts execution instantly, so the success message never got a chance to render. Fixed by stashing the message in `st.session_state` before the rerun and rendering it on the following run — confirmed working in the indexing confirmation screenshot above.
 
 ## Screenshots
 
-*(Add screenshots of: the indexing confirmation, a successfully answered question with sources, and the trap question refusal — capture these from `streamlit run app.py`.)*
+**App overview:**
+
+![App overview](screenshots/01_app_overview.png)
+
+**Indexing confirmation:**
+
+![Indexing confirmation](screenshots/03_indexing_confirmation.png)
+
+**Answered question with sources:**
+
+![Answered question with sources](screenshots/02_answered_question_with_sources.png)
+
+**Trap question correctly refused:**
+
+![Trap question refusal](screenshots/04_trap_question_refusal.png)
 
 ## Demo video
 
